@@ -78,7 +78,8 @@ async def plan(
     target = model.index_name() if name is None else name
     exact_name(target)
     definition_body = model.index_definition()
-    desired = cast(dict[str, object], definition_body.get("mappings", {}))
+    mappings = definition_body.get("mappings", {})
+    desired = cast(dict[str, object], mappings)
     try:
         response = await engine.native.indices.get_mapping(index=target)
     except NotFoundError as exc:
@@ -87,7 +88,9 @@ async def plan(
         return MappingPlan(target, "missing", {}, ())
     if len(response) != 1:
         raise ValueError(f"Expected one concrete index behind {target!r}.")
-    index, metadata = next(iter(response.items()))
+    entries = response.items()
+    entries_iter = iter(entries)
+    index, metadata = next(entries_iter)
     current = cast(dict[str, object], metadata["mappings"])
     differences: list[str] = []
     additions = _delta(current, desired, "", differences)
@@ -97,7 +100,8 @@ async def plan(
         status = "additive"
     else:
         status = "unchanged"
-    return MappingPlan(index, status, additions, tuple(differences))
+    differences_tuple = tuple(differences)
+    return MappingPlan(index, status, additions, differences_tuple)
 
 
 async def apply(engine: Engine, change: MappingPlan, /) -> None:

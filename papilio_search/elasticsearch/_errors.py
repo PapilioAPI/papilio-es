@@ -33,7 +33,8 @@ def error_info(
             index if index is not None else target if isinstance(target, str) else None,
             id,
         )
-    return ErrorInfo("elasticsearch_error", str(payload), status, index, id)
+    payload_text = str(payload)
+    return ErrorInfo("elasticsearch_error", payload_text, status, index, id)
 
 
 def error(exc: ApiError | TransportError, /) -> ErrorInfo:
@@ -42,6 +43,8 @@ def error(exc: ApiError | TransportError, /) -> ErrorInfo:
         body: object = exc.body
         if isinstance(body, Mapping):
             data = cast(Mapping[str, object], body)
-            return error_info(data.get("error", data), status=exc.status_code)
+            error = data.get("error", data)
+            return error_info(error, status=exc.status_code)
         return error_info(body, status=exc.status_code)
-    return ErrorInfo(type(exc).__name__, str(exc))
+    exc_text = str(exc)
+    return ErrorInfo(type(exc).__name__, exc_text)

@@ -43,9 +43,11 @@ async def read_many(
 def _read_item(model: type[T], item: _ReadPayload) -> ReadItem[T]:
     id, index = item["_id"], item["_index"]
     if "error" in item:
-        info = error_info(item["error"], status=item.get("status"), index=index, id=id)
+        status = item.get("status")
+        info = error_info(item["error"], status=status, index=index, id=id)
         return ReadItem(id, index, error=info)
     if item.get("found"):
-        document = model.from_es(cast(dict[str, object], item))
+        typed_item = cast(dict[str, object], item)
+        document = model.from_es(typed_item)
         return ReadItem(id, index, document)
     return ReadItem(id, index)

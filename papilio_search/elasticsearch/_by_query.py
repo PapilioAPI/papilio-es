@@ -59,28 +59,34 @@ async def by_query(
             <= metadata.keys()
         ):
             raise
-        return _result(cast(ByQueryPayload, metadata), exc.status_code)
+        typed_metadata = cast(ByQueryPayload, metadata)
+        return _result(typed_metadata, exc.status_code)
     return _result(response.body, response.meta.status)
 
 
 def _result(payload: ByQueryPayload, status: int) -> ByQueryResult:
-    failures = tuple(
-        error_info(
-            failure.get("cause", failure.get("reason")),
-            status=failure.get("status"),
-            index=failure.get("index"),
-            id=failure.get("id"),
-        )
-        for failure in payload["failures"]
-    )
+    errors: list[ErrorInfo] = []
+    for failure in payload["failures"]:
+        reason = failure.get("reason")
+        cause = failure.get("cause", reason)
+        failure_status = failure.get("status")
+        index = failure.get("index")
+        identifier = failure.get("id")
+        error = error_info(cause, status=failure_status, index=index, id=identifier)
+        errors.append(error)
+    failures = tuple(errors)
+    created = payload.get("created", 0)
+    updated = payload.get("updated", 0)
+    deleted = payload.get("deleted", 0)
+    noops = payload.get("noops", 0)
     return ByQueryResult(
         took_ms=payload["took"],
         timed_out=payload["timed_out"],
         total=payload["total"],
-        created=payload.get("created", 0),
-        updated=payload.get("updated", 0),
-        deleted=payload.get("deleted", 0),
-        noops=payload.get("noops", 0),
+        created=created,
+        updated=updated,
+        deleted=deleted,
+        noops=noops,
         version_conflicts=payload["version_conflicts"],
         failures=failures,
         status=status,

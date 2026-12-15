@@ -7,7 +7,8 @@ def from_module(module: ModuleType, /) -> tuple[type[Document], ...]:
     """Select the public document declarations in one module."""
     from papilio_tools.discovery import classes
 
-    return tuple(classes(module, Document))
+    models = classes(module, Document)
+    return tuple(models)
 
 
 def discover(
@@ -17,9 +18,10 @@ def discover(
     from papilio_tools.discovery import from_path, load_module
 
     modules = from_path(package)
-    return tuple(
-        document
-        for module in modules
-        if module.rsplit(".", 1)[-1] == name
-        for document in from_module(load_module(module))
-    )
+    documents: list[type[Document]] = []
+    for module in modules:
+        if module.rsplit(".", 1)[-1] == name:
+            loaded = load_module(module)
+            declared = from_module(loaded)
+            documents.extend(declared)
+    return tuple(documents)

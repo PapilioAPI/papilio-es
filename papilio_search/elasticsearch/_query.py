@@ -64,7 +64,9 @@ def terms(field: FieldRef, values: Sequence[TermValue], /) -> Terms:
 
 def range_(field: FieldRef, /, **bounds: Unpack[RangeBounds]) -> Range:
     """Match values within the supplied bounds."""
-    return Range(field, Bounds(**bounds))
+    values = cast(dict[str, Bound], bounds)
+    limits = Bounds(values)
+    return Range(field, limits)
 
 
 def exists(field: FieldRef, /) -> Exists:

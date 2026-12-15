@@ -152,11 +152,14 @@ async def bulk(
     )
     async for _, response in responses:
         item = cast(dict[Operation, _BulkPayload], response)
-        operation, payload = next(iter(item.items()))
+        entries = item.items()
+        entries_iter = iter(entries)
+        operation, payload = next(entries_iter)
         id, target, status = payload["_id"], payload["_index"], payload["status"]
         if "error" in payload:
             info = error_info(payload["error"], status=status, index=target, id=id)
             yield BulkItem(id, target, operation, status, error=info)
         else:
-            result = write_result(cast(WritePayload, payload))
+            typed_payload = cast(WritePayload, payload)
+            result = write_result(typed_payload)
             yield BulkItem(id, target, operation, status, result=result)

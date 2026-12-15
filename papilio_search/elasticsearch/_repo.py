@@ -97,12 +97,9 @@ class Repo(Generic[T]):
         refresh: Refresh = False,
     ) -> WriteResult:
         """Write a document at a new ID."""
+        source = document.to_dict(skip_empty=False)
         response = await self._client.create(
-            index=self._index,
-            id=id,
-            document=document.to_dict(skip_empty=False),
-            routing=routing,
-            refresh=refresh,
+            index=self._index, id=id, document=source, routing=routing, refresh=refresh
         )
         return write_result(response.body)
 
@@ -119,10 +116,11 @@ class Repo(Generic[T]):
     ) -> WriteResult:
         """Write a complete document at the supplied ID."""
         validate_revision(if_seq_no, if_primary_term)
+        source = document.to_dict(skip_empty=False)
         response = await self._client.index(
             index=self._index,
             id=id,
-            document=document.to_dict(skip_empty=False),
+            document=source,
             routing=routing,
             refresh=refresh,
             if_seq_no=if_seq_no,
@@ -200,7 +198,8 @@ class Repo(Generic[T]):
         except NotFoundError as error:
             match error.body:
                 case {"result": "not_found"} as body:
-                    return write_result(cast(WritePayload, body))
+                    typed_body = cast(WritePayload, body)
+                    return write_result(typed_body)
                 case _:
                     raise
         return write_result(response.body)
@@ -333,9 +332,10 @@ class Repo(Generic[T]):
     ) -> ByQueryResult:
         """Set top-level fields on the documents matched by the query."""
         values = patch_values(changes)
+        query_body = query.to_dict()
         request = self._client.update_by_query(
             index=self._index,
-            query=query.to_dict(),
+            query=query_body,
             conflicts=conflicts,
             refresh=refresh,
             routing=routing,
@@ -359,9 +359,10 @@ class Repo(Generic[T]):
         max_docs: int | None = None,
     ) -> ByQueryResult:
         """Delete documents matched by the query and report the outcomes."""
+        query_body = query.to_dict()
         request = self._client.delete_by_query(
             index=self._index,
-            query=query.to_dict(),
+            query=query_body,
             conflicts=conflicts,
             refresh=refresh,
             routing=routing,

@@ -97,50 +97,58 @@ class _SearchPayload(TypedDict):
 
 
 def _shard_stats(payload: _ShardPayload) -> ShardStats:
+    skipped = payload.get("skipped")
     return ShardStats(
         total=payload["total"],
         successful=payload["successful"],
         failed=payload["failed"],
-        skipped=payload.get("skipped"),
+        skipped=skipped,
     )
 
 
 def write_result(payload: WritePayload) -> WriteResult:
     shards = payload.get("_shards")
+    seq_no = payload.get("_seq_no")
+    primary_term = payload.get("_primary_term")
+    version = payload.get("_version")
+    forced_refresh = payload.get("forced_refresh")
     return WriteResult(
         id=payload["_id"],
         index=payload["_index"],
         result=payload["result"],
-        seq_no=payload.get("_seq_no"),
-        primary_term=payload.get("_primary_term"),
-        version=payload.get("_version"),
-        forced_refresh=payload.get("forced_refresh"),
+        seq_no=seq_no,
+        primary_term=primary_term,
+        version=version,
+        forced_refresh=forced_refresh,
         shards=_shard_stats(shards) if shards is not None else None,
     )
 
 
 def page_from_response(response: Response[T]) -> Page[T]:
-    metadata = cast(_SearchPayload, response.to_dict())
+    response_data = response.to_dict()
+    metadata = cast(_SearchPayload, response_data)
     hits = metadata["hits"]
     total = hits.get("total")
     shards = _shard_stats(metadata["_shards"])
+    documents: list[Hit[T]] = []
+    for doc, hit in zip(response.hits, hits["hits"], strict=True):
+        score = hit.get("_score")
+        sort = hit.get("sort")
+        item = Hit(
+            id=hit["_id"], score=score, document=doc, index=hit["_index"], sort=sort
+        )
+        documents.append(item)
+    items = tuple(documents)
+    max_score = hits.get("max_score")
+    terminated_early = metadata.get("terminated_early")
     return Page(
-        hits=tuple(
-            Hit(
-                id=hit["_id"],
-                score=hit.get("_score"),
-                document=doc,
-                index=hit["_index"],
-                sort=hit.get("sort"),
-            )
-            for doc, hit in zip(response.hits, hits["hits"], strict=True)
-        ),
+        hits=items,
         total=total["value"] if total is not None else None,
         total_relation=total["relation"] if total is not None else None,
         timed_out=metadata["timed_out"],
         failed_shards=shards.failed,
         took_ms=metadata["took"],
-        max_score=hits.get("max_score"),
-        terminated_early=metadata.get("terminated_early"),
+        max_score=max_score,
+        terminated_early=terminated_early,
         shards=shards,
     )

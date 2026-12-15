@@ -65,7 +65,9 @@ async def create_missing(engine: Engine, /, *models: type[Document]) -> CreateRe
             existing.append(name)
         else:
             created.append(name)
-    return CreateResult(tuple(created), tuple(existing))
+    created_tuple = tuple(created)
+    existing_tuple = tuple(existing)
+    return CreateResult(created_tuple, existing_tuple)
 
 
 async def reindex(

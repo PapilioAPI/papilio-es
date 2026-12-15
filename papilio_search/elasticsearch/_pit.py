@@ -45,7 +45,8 @@ async def iterate(
         while True:
             batch = request.extra(pit={"id": pit_id, "keep_alive": keep_alive})
             response = await batch.execute()
-            pit_id = cast(str, response.to_dict().get("pit_id", pit_id))
+            latest_id = response.to_dict().get("pit_id", pit_id)
+            pit_id = cast(str, latest_id)
             page = page_from_response(response)
             if page.timed_out or page.failed_shards or page.terminated_early:
                 raise RuntimeError("The PIT search returned incomplete results.")
