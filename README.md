@@ -1,29 +1,47 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="540" alt="Papilio ES">
+    <img src="assets/banner-light.svg" width="540" alt="Papilio Elasticsearch">
   </picture>
-  <h1>Papilio ES</h1>
-  <p>Elasticsearch document queries, bulk writes and index management.</p>
-
-[فارسی](README.fa.md) · [Verification plan](tests/README.md) · [MIT](LICENSE)
-
+  <h1>Papilio Elasticsearch</h1>
 </div>
 
-## Development status
+[فارسی](README.fa.md) · [Guides](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
-This private scaffold provides an importable package for Python 3.11+.
-The feature API is still in design.
+Bind typed documents to async repositories. Stream bulk actions, iterate a point-in-time snapshot, and manage indices and aliases.
 
-[Existing implementation](https://github.com/PapilioAPI/papilio-search/tree/main/papilio_search/elasticsearch)
+Declare mappings on documents. Run index deployment separately from request handling. Bulk operations and searches use the Elasticsearch client.
 
-## Local installation
+## Install from source
 
-Run these commands from the repository root in a virtual environment.
+Development build • Python >=3.11. Run in a virtual environment from the repository root.
 
 ```sh
 python -m pip install .
-python -c "import papilio_es"
 ```
 
-A successful import exits silently.
+## Example
+
+```python
+import papilio_es as es
+
+class Book(es.Document):
+    title: es.M[str] = es.mapped_field(es.field.Keyword())
+
+    class Index:
+        name = "books"
+
+assert Book.index_name() == "books"
+```
+
+## Optional features
+
+`dishka`, `discovery`
+
+Example installation
+
+```sh
+python -m pip install ".[dishka]"
+```
+
+[Usage and configuration](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-es/issues)
