@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="540" alt="Papilio Elasticsearch">
+    <img src="assets/banner-light.svg" width="1120" alt="Papilio Elasticsearch">
   </picture>
   <h1>Papilio Elasticsearch</h1>
 </div>
@@ -12,9 +12,9 @@
 
 نگاشت فیلدها را روی سند تعریف کنید و ساخت ایندکس را جدا از مسیر درخواست اجرا کنید. جست‌وجو و ثبت گروهی از کلاینت Elasticsearch استفاده می‌کنند.
 
-## نصب از سورس
+## نصب از کد محلی
 
-نسخهٔ توسعه • پایتون >=3.11. در محیط مجازی و از ریشهٔ مخزن اجرا کنید.
+پایتون >=3.11 · دستور را از ریشهٔ مخزن در یک محیط مجازی اجرا کنید.
 
 ```sh
 python -m pip install .
@@ -43,5 +43,9 @@ assert Book.index_name() == "books"
 ```sh
 python -m pip install ".[dishka]"
 ```
+
+## بسته‌های مرتبط
+
+[`papilio-ts`](https://github.com/PapilioAPI/papilio-ts) · [`papilio-qdrant`](https://github.com/PapilioAPI/papilio-qdrant) · [همهٔ بسته‌های Papilio](https://github.com/PapilioAPI/papilio/blob/main/README.fa.md#ابزارهای-اکوسیستم)
 
 [راهنمای استفاده و تنظیمات](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-es/issues)
