@@ -1,5 +1,5 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 Bind typed documents to async repositories. Stream bulk actions, iterate a point-in-time snapshot, and manage indices and aliases.
