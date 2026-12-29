@@ -21,7 +21,7 @@ assert Book.index_name() == "books"
 ## Optional dependencies
 
 - `dishka` — `dishka>=1.8,<2`
-- `discovery` — `papilio-helpers==0.1.0.dev0`
+- `discovery` — `papilio-helpers==0.1.0`
 
 ## Index deployment
 
